@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>豐源水產行 - 現場過磅出貨系統</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --accent: #d97706;
+    --danger: #dc2626;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #d1d5db;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 135px;
+  }
+  .header {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .brand {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+  .sync-badge {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.2);
+    font-weight: 600;
+  }
+  .sync-badge.offline {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .meta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 84px;
+    gap: 6px;
+  }
+  .meta-input {
+    background: #fff;
+    color: var(--text);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    width: 100%;
+    user-select: text;
+  }
+  .btn-setting {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .quick-bar {
+    background: var(--card);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .chip {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #f9fafb;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .chip.active {
+    background: #ccfbf1;
+    border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+  .col-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 8px 10px 0;
+    background: #e5e7eb;
+  }
+  .col-tab {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    padding: 8px 2px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .col-tab.active {
+    background: var(--card);
+    border-color: var(--primary);
+    border-top-width: 3px;
+    font-weight: 800;
+  }
+  .col-tab-title {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .col-tab.active .col-tab-title {
+    color: var(--primary);
+  }
+  .col-tab-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .col-tab-net {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .panel {
+    background: var(--card);
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .item-btn {
+    padding: 10px 4px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  .item-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .params-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 8px;
+    align-items: end;
+  }
+  .param-box {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+  .param-box label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .step-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .step-val {
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .price-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    user-select: text;
+  }
+  .buckets-wrap {
+    padding: 10px 12px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+  }
+  .buckets-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .bucket-tag {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 4px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  .bucket-tag.filled {
+    background: #ecfdf5;
+    border-color: #10b981;
+  }
+  .bucket-tag.current {
+    border-color: var(--accent);
+    background: #fffbeb;
+    box-shadow: 0 0 0 2px rgba(217,119,6,0.25);
+  }
+  .b-idx {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .b-wt {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .keypad-section {
+    padding: 10px 12px;
+    background: var(--bg);
+  }
+  .display-bar {
+    background: #fff;
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .display-prompt {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .display-number {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .key {
+    height: 54px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    box-shadow: 0 2px 0 #cbd5e1;
+    cursor: pointer;
+  }
+  .key:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  .key.fn {
+    background: #f1f5f9;
+    font-size: 16px;
+    color: #334155;
+  }
+  .key.del {
+    background: #fee2e2;
+    color: var(--danger);
+    border-color: #fca5a5;
+  }
+  .key.enter {
+    grid-row: span 2;
+    height: 116px;
+    background: #16a34a;
+    color: #fff;
+    border-color: #15803d;
+    box-shadow: 0 2px 0 #15803d;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #111827;
+    color: #fff;
+    padding: 10px 12px;
+    z-index: 60;
+    box-shadow: 0 -3px 10px rgba(0,0,0,0.2);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    text-align: center;
+    margin-bottom: 8px;
+    background: #1f2937;
+    padding: 6px;
+    border-radius: 8px;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    color: #9ca3af;
+  }
+  .stat-val {
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .stat-val.highlight {
+    color: #34d399;
+    font-size: 19px;
+  }
+  .footer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.5fr;
+    gap: 8px;
+    align-items: center;
+  }
+  .grand-total {
+    font-size: 12px;
+    color: #d1d5db;
+  }
+  .grand-total strong {
+    display: block;
+    font-size: 18px;
+    color: #fbbf24;
+  }
+  .btn-sub {
+    height: 44px;
+    border-radius: 8px;
+    border: none;
+    background: #374151;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-submit {
+    height: 44px;
+    border-radius: 8px;
+    border: none;
+    background: #0d9488;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    max-width: 500px;
+    margin: 20px auto;
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .slip-preview {
+    font-family: monospace;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.5;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  .full-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 10px;
+    user-select: text;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">🐟 豐源水產行 現場過磅單</div>
+      <div id="syncStatus" class="sync-badge">● 待命</div>
+    </div>
+    <div class="meta-row">
+      <input id="customerInput" class="meta-input" placeholder="客戶名稱 (如:首馬)" value="首馬">
+      <input id="dateInput" class="meta-input" placeholder="民國日期">
+      <button class="btn-setting" onclick="openSettings()">⚙️ 設定</button>
+    </div>
+  </div>
+
+  <div class="quick-bar" id="customerChips">
+    <span style="font-size:12px;color:#6b7280;align-self:center;font-weight:700;">客戶:</span>
+    <button class="chip active" onclick="setCustomer('首馬', this)">首馬</button>
+    <button class="chip" onclick="setCustomer('羅森宜', this)">羅森宜</button>
+    <button class="chip" onclick="setCustomer('鄧信封', this)">鄧信封</button>
+    <button class="chip" onclick="setCustomer('淼', this)">淼</button>
+  </div>
+  <div class="quick-bar" id="pondChips">
+    <span style="font-size:12px;color:#6b7280;align-self:center;font-weight:700;">池號:</span>
+    <button class="chip active" onclick="setPond('6-2', this)">6-2</button>
+    <button class="chip" onclick="setPond('7-2', this)">7-2</button>
+    <button class="chip" onclick="setPond('8-15', this)">8-15</button>
+    <button class="chip" onclick="setPond('12-6', this)">12-6</button>
+    <button class="chip" onclick="setPond('石埤', this)">石埤</button>
+    <button class="chip" onclick="setPond('竹筒埤', this)">竹筒埤</button>
+  </div>
+
+  <div class="col-tabs" id="colTabs"></div>
+
+  <div class="panel">
+    <div class="section-label">
+      <span>魚種 / 規格快選（第 <strong id="activeColNum">1</strong> 欄）</span>
+      <span style="color:#0f766e;" onclick="customItem()">+ 自訂品名</span>
+    </div>
+    <div class="grid-4" id="itemButtons">
+      <button class="item-btn" onclick="selectItem('L1上 鰡')">L1上 鰡</button>
+      <button class="item-btn" onclick="selectItem('S4下壽')">S4下壽</button>
+      <button class="item-btn" onclick="selectItem('上壽')">上壽</button>
+      <button class="item-btn" onclick="selectItem('中壽')">中壽</button>
+      <button class="item-btn" onclick="selectItem('下壽')">下壽</button>
+      <button class="item-btn" onclick="selectItem('大頭')">大頭</button>
+      <button class="item-btn" onclick="selectItem('銀花鱸')">銀花鱸</button>
+      <button class="item-btn" onclick="selectItem('Y幼魚')">Y幼魚</button>
+    </div>
+
+    <div class="params-row">
+      <div class="param-box">
+        <label>單桶重 (皮重)</label>
+        <div class="stepper">
+          <button class="step-btn" onclick="changeTare(-1)">-</button>
+          <span class="step-val" id="tareDisplay">7</span>
+          <button class="step-btn" onclick="changeTare(1)">+</button>
+        </div>
+      </div>
+      <div class="param-box">
+        <label>計價單位</label>
+        <div class="stepper">
+          <button class="step-btn" style="width:100%;font-size:14px;" id="unitBtn" onclick="toggleUnit()">台斤</button>
+        </div>
+      </div>
+      <div class="param-box">
+        <label>單價 (選填)</label>
+        <input id="priceInput" class="price-input" type="number" inputmode="decimal" placeholder="0" oninput="updatePrice(this.value)">
+      </div>
+    </div>
+  </div>
+
+  <div class="buckets-wrap">
+    <div class="section-label">
+      <span>過磅明細（點格子可修改或清空該桶）</span>
+      <span style="color:#dc2626;" onclick="clearCurrentCol()">清空本欄</span>
+    </div>
+    <div class="buckets-grid" id="bucketsGrid"></div>
+  </div>
+
+  <div class="keypad-section">
+    <div class="display-bar">
+      <div class="display-prompt" id="inputPrompt">輸入第 1 桶毛重</div>
+      <div class="display-number" id="keypadDisplay">0</div>
+    </div>
+    <div class="keypad">
+      <button class="key" onclick="pressKey('7')">7</button>
+      <button class="key" onclick="pressKey('8')">8</button>
+      <button class="key" onclick="pressKey('9')">9</button>
+      <button class="key del" onclick="backspace()">⌫ 退格</button>
+
+      <button class="key" onclick="pressKey('4')">4</button>
+      <button class="key" onclick="pressKey('5')">5</button>
+      <button class="key" onclick="pressKey('6')">6</button>
+      <button class="key fn" onclick="clearInput()">清除</button>
+
+      <button class="key" onclick="pressKey('1')">1</button>
+      <button class="key" onclick="pressKey('2')">2</button>
+      <button class="key" onclick="pressKey('3')">3</button>
+      <button class="key enter" onclick="confirmBucket()">確認<br>下一桶</button>
+
+      <button class="key" onclick="pressKey('0')">0</button>
+      <button class="key" onclick="pressKey('00')">00</button>
+      <button class="key" onclick="pressKey('.')">.</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="stats-grid">
+      <div><div class="stat-lbl">盤(桶數)</div><div class="stat-val" id="statCount">0</div></div>
+      <div><div class="stat-lbl">毛重</div><div class="stat-val" id="statGross">0</div></div>
+      <div><div class="stat-lbl">桶重</div><div class="stat-val" id="statTare">0</div></div>
+      <div><div class="stat-lbl">實重</div><div class="stat-val highlight" id="statNet">0</div></div>
+    </div>
+    <div class="footer-actions">
+      <div class="grand-total">全單總計<strong id="grandTotalDisplay">$0</strong></div>
+      <button class="btn-sub" onclick="previewSlip()">📋 預覽全單</button>
+      <button class="btn-submit" onclick="submitSlip()">✅ 結算送出</button>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>⚙️ 雲端同步與離線佇列設定</span>
+        <span style="cursor:pointer;" onclick="closeModal('settingsModal')">✕</span>
+      </div>
+      <label style="font-size:13px;font-weight:700;">Google Apps Script Webhook 網址：</label>
+      <input id="gasUrlInput" class="full-input" placeholder="https://script.google.com/macros/s/..../exec">
+      <button class="btn-submit" style="width:100%;margin-bottom:12px;" onclick="saveSettings()">儲存設定</button>
+      <div style="font-size:13px;color:#4b5563;margin-bottom:8px;">
+        待補傳離線單據數：<strong id="queueCount">0</strong> 筆
+      </div>
+      <button class="btn-sub" style="width:100%;" onclick="flushSyncQueue(true)">🔄 立即手動補傳離線資料</button>
+    </div>
+  </div>
+
+  <div class="modal" id="previewModal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>📋 出貨單總表預覽</span>
+        <span style="cursor:pointer;" onclick="closeModal('previewModal')">✕</span>
+      </div>
+      <div class="slip-preview" id="slipText"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button class="btn-sub" onclick="copySlip()">📋 複製文字傳 LINE</button>
+        <button class="btn-submit" onclick="closeModal('previewModal')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function getRocDate() {
+    const now = new Date();
+    const rocYear = now.getFullYear() - 1911;
+    return `${rocYear}/${now.getMonth() + 1}/${now.getDate()}`;
+  }
+
+  let state = {
+    customer: '首馬',
+    pond: '6-2',
+    date: getRocDate(),
+    unit: '台斤',
+    activeCol: 0,
+    editingBucketIdx: null,
+    currentInput: '',
+    cols: Array.from({ length: 5 }, (_, i) => ({
+      item: i === 0 ? 'L1上 鰡' : '',
+      tare: 7,
+      price: '',
+      buckets: []
+    }))
+  };
+
+  try {
+    const savedDraft = localStorage.getItem('fengyuan_draft_v1');
+    if (savedDraft) {
+      state = { ...state, ...JSON.parse(savedDraft) };
+    }
+  } catch (e) {}
+
+  document.getElementById('customerInput').value = state.customer;
+  document.getElementById('dateInput').value = state.date;
+
+  function saveDraft() {
+    state.customer = document.getElementById('customerInput').value;
+    state.date = document.getElementById('dateInput').value;
+    try {
+      localStorage.setItem('fengyuan_draft_v1', JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function setCustomer(name, el) {
+    document.getElementById('customerInput').value = name;
+    document.querySelectorAll('#customerChips .chip').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    saveDraft();
+  }
+
+  function setPond(pond, el) {
+    state.pond = pond;
+    document.querySelectorAll('#pondChips .chip').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    saveDraft();
+  }
+
+  function switchCol(idx) {
+    state.activeCol = idx;
+    state.editingBucketIdx = null;
+    state.currentInput = '';
+    render();
+  }
+
+  function selectItem(name) {
+    const col = state.cols[state.activeCol];
+    col.item = name;
+    if (name.includes('幼魚') || name.includes('小魚')) {
+      col.price = '';
+    }
+    saveDraft();
+    render();
+  }
+
+  function customItem() {
+    const name = prompt('請輸入魚種或規格名稱：', state.cols[state.activeCol].item);
+    if (name !== null && name.trim() !== '') {
+      selectItem(name.trim());
+    }
+  }
+
+  function changeTare(delta) {
+    const col = state.cols[state.activeCol];
+    col.tare = Math.max(0, col.tare + delta);
+    saveDraft();
+    render();
+  }
+
+  function toggleUnit() {
+    state.unit = state.unit === '台斤' ? '公斤' : '台斤';
+    saveDraft();
+    render();
+  }
+
+  function updatePrice(val) {
+    state.cols[state.activeCol].price = val;
+    saveDraft();
+    renderFooter();
+  }
+
+  function pressKey(ch) {
+    if (ch === '.' && state.currentInput.includes('.')) return;
+    if (state.currentInput.length >= 6) return;
+    if (state.currentInput === '0' && ch !== '.') {
+      state.currentInput = ch;
+    } else {
+      state.currentInput += ch;
+    }
+    renderDisplay();
+  }
+
+  function backspace() {
+    state.currentInput = state.currentInput.slice(0, -1);
+    renderDisplay();
+  }
+
+  function clearInput() {
+    state.currentInput = '';
+    state.editingBucketIdx = null;
+    render();
+  }
+
+  function confirmBucket() {
+    const val = parseFloat(state.currentInput);
+    if (isNaN(val) || val <= 0) return;
+
+    const col = state.cols[state.activeCol];
+    if (state.editingBucketIdx !== null) {
+      col.buckets[state.editingBucketIdx] = val;
+      state.editingBucketIdx = null;
+    } else {
+      if (col.buckets.length >= 20) {
+        alert('本欄已達 20 桶上限，請切換至下一欄繼續記錄！');
+        return;
+      }
+      col.buckets.push(val);
+    }
+    state.currentInput = '';
+    saveDraft();
+    render();
+  }
+
+  function selectBucketToEdit(idx) {
+    const col = state.cols[state.activeCol];
+    if (idx >= col.buckets.length) return;
+    if (state.editingBucketIdx === idx) {
+      if (confirm(`確定要刪除第 ${idx + 1} 桶（${col.buckets[idx]}）嗎？`)) {
+        col.buckets.splice(idx, 1);
+        state.editingBucketIdx = null;
+        state.currentInput = '';
+        saveDraft();
+        render();
+      }
+      return;
+    }
+    state.editingBucketIdx = idx;
+    state.currentInput = String(col.buckets[idx]);
+    render();
+  }
+
+  function clearCurrentCol() {
+    if (confirm(`確定清空第 ${state.activeCol + 1} 欄的所有桶重紀錄？`)) {
+      state.cols[state.activeCol].buckets = [];
+      state.editingBucketIdx = null;
+      state.currentInput = '';
+      saveDraft();
+      render();
+    }
+  }
+
+  function calcColStats(col) {
+    const count = col.buckets.length;
+    const gross = col.buckets.reduce((sum, w) => sum + w, 0);
+    const tareTotal = count * col.tare;
+    const net = Math.max(0, gross - tareTotal);
+    const price = parseFloat(col.price) || 0;
+    const subtotal = Math.round(net * price);
+    return { count, gross, tareTotal, net, price, subtotal };
+  }
+
+  function render() {
+    const col = state.cols[state.activeCol];
+    document.getElementById('activeColNum').textContent = state.activeCol + 1;
+    document.getElementById('tareDisplay').textContent = col.tare;
+    document.getElementById('unitBtn').textContent = state.unit;
+    document.getElementById('priceInput').value = col.price;
+
+    const tabsHtml = state.cols.map((c, i) => {
+      const st = calcColStats(c);
+      return `
+        <div class="col-tab ${i === state.activeCol ? 'active' : ''}" onclick="switchCol(${i})">
+          <div class="col-tab-title">第${i + 1}欄</div>
+          <div class="col-tab-sub">${c.item || '未選'}</div>
+          <div class="col-tab-net">${st.count > 0 ? st.net : '-'}</div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('colTabs').innerHTML = tabsHtml;
+
+    document.querySelectorAll('#itemButtons .item-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent === col.item);
+    });
+
+    let gridHtml = '';
+    for (let i = 0; i < 20; i++) {
+      const hasVal = i < col.buckets.length;
+      const isNext = (state.editingBucketIdx === null && i === col.buckets.length);
+      const isEditing = (state.editingBucketIdx === i);
+      const cls = `bucket-tag ${hasVal ? 'filled' : ''} ${(isNext || isEditing) ? 'current' : ''}`;
+      gridHtml += `
+        <div class="${cls}" onclick="selectBucketToEdit(${i})">
+          <div class="b-idx">${i + 1}</div>
+          <div class="b-wt">${hasVal ? col.buckets[i] : '-'}</div>
+        </div>
+      `;
+    }
+    document.getElementById('bucketsGrid').innerHTML = gridHtml;
+
+    renderDisplay();
+    renderFooter();
+  }
+
+  function renderDisplay() {
+    const col = state.cols[state.activeCol];
+    const promptEl = document.getElementById('inputPrompt');
+    if (state.editingBucketIdx !== null) {
+      promptEl.textContent = `修改第 ${state.editingBucketIdx + 1} 桶（再點格子可刪除）`;
+      promptEl.style.color = '#d97706';
+    } else {
+      promptEl.textContent = `輸入第 ${col.buckets.length + 1} 桶毛重 (${state.unit})`;
+      promptEl.style.color = '#0f766e';
+    }
+    document.getElementById('keypadDisplay').textContent = state.currentInput || '0';
+  }
+
+  function renderFooter() {
+    const st = calcColStats(state.cols[state.activeCol]);
+    document.getElementById('statCount').textContent = `${st.count} 桶`;
+    document.getElementById('statGross').textContent = st.gross;
+    document.getElementById('statTare').textContent = st.tareTotal;
+    document.getElementById('statNet').textContent = st.net;
+
+    const grandTotal = state.cols.reduce((sum, c) => sum + calcColStats(c).subtotal, 0);
+    document.getElementById('grandTotalDisplay').textContent = `$${grandTotal.toLocaleString()}`;
+  }
+
+  function generateSlipSummary() {
+    saveDraft();
+    const NL = String.fromCharCode(10);
+    let lines = [
+      `【豐源水產行 出貨明細】`,
+      `客戶：${state.customer} ｜ 池號：${state.pond}`,
+      `日期：${state.date} ｜ 單位：${state.unit}`,
+      `------------------------`
+    ];
+    let grandTotal = 0;
+    let totalNetAll = 0;
+
+    state.cols.forEach((col, i) => {
+      const st = calcColStats(col);
+      if (st.count === 0) return;
+      grandTotal += st.subtotal;
+      totalNetAll += st.net;
+      lines.push(`[第${i + 1}欄] ${col.item || '未指定品項'}`);
+      lines.push(`明細(${st.count}桶)：${col.buckets.join(', ')}`);
+      lines.push(`毛重:${st.gross} - 桶重:${st.tareTotal}(@${col.tare}) = 實重:${st.net}`);
+      if (st.price > 0) {
+        lines.push(`單價:${st.price} → 小計: $${st.subtotal.toLocaleString()}`);
+      } else {
+        lines.push(`單價: 未填/不計價`);
+      }
+      lines.push(`------------------------`);
+    });
+
+    lines.push(`全單總實重：${totalNetAll} ${state.unit}`);
+    lines.push(`全單總計金額：$${grandTotal.toLocaleString()}`);
+    return lines.join(NL);
+  }
+
+  function previewSlip() {
+    document.getElementById('slipText').textContent = generateSlipSummary();
+    document.getElementById('previewModal').style.display = 'block';
+  }
+
+  function copySlip() {
+    navigator.clipboard.writeText(generateSlipSummary());
+    alert('出貨單明細已複製，可直接貼到 LINE 群組！');
+  }
+
+  async function submitSlip() {
+    const activeCols = state.cols
+      .map((c, idx) => ({ colIndex: idx + 1, ...c, stats: calcColStats(c) }))
+      .filter(c => c.stats.count > 0);
+
+    if (activeCols.length === 0) {
+      alert('目前還沒有輸入任何過磅桶數喔！');
+      return;
+    }
+
+    if (!confirm(`確認結算「${state.customer}」的出貨單並上傳雲端？`)) return;
+
+    saveDraft();
+    const grandTotal = activeCols.reduce((sum, c) => sum + c.stats.subtotal, 0);
+
+    const payload = {
+      timestamp: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }),
+      rocDate: state.date,
+      customer: state.customer,
+      pond: state.pond,
+      unit: state.unit,
+      grandTotal: grandTotal,
+      summaryText: generateSlipSummary(),
+      columns: activeCols.map(c => ({
+        col: c.colIndex,
+        item: c.item,
+        tarePerBucket: c.tare,
+        buckets: c.buckets,
+        count: c.stats.count,
+        gross: c.stats.gross,
+        tareTotal: c.stats.tareTotal,
+        net: c.stats.net,
+        weightJin: state.unit === '台斤' ? c.stats.net : +(c.stats.net / 0.6).toFixed(2),
+        weightKg: state.unit === '公斤' ? c.stats.net : +(c.stats.net * 0.6).toFixed(2),
+        price: c.stats.price,
+        subtotal: c.stats.subtotal
+      }))
+    };
+
+    try {
+      const queue = JSON.parse(localStorage.getItem('fengyuan_sync_queue') || '[]');
+      queue.push(payload);
+      localStorage.setItem('fengyuan_sync_queue', JSON.stringify(queue));
+      localStorage.removeItem('fengyuan_draft_v1');
+    } catch (e) {}
+
+    state.cols = Array.from({ length: 5 }, (_, i) => ({
+      item: i === 0 ? 'L1上 鰡' : '',
+      tare: 7,
+      price: '',
+      buckets: []
+    }));
+    state.activeCol = 0;
+    state.currentInput = '';
+    render();
+
+    await flushSyncQueue(false);
+    alert('✅ 出貨單已結算儲存！（若現場無網路，將於恢復連線時自動補傳）');
+  }
+
+  async function flushSyncQueue(manual) {
+    updateSyncBadge();
+    let gasUrl = '', queue = [];
+    try {
+      gasUrl = localStorage.getItem('fengyuan_gas_url') || '';
+      queue = JSON.parse(localStorage.getItem('fengyuan_sync_queue') || '[]');
+    } catch (e) {}
+    document.getElementById('queueCount').textContent = queue.length;
+
+    if (queue.length === 0) {
+      if (manual) alert('目前沒有待補傳的離線單據。');
+      return;
+    }
+    if (!gasUrl) {
+      if (manual) alert('請先填入 Google Apps Script Webhook 網址並儲存！');
+      return;
+    }
+    if (!navigator.onLine) {
+      if (manual) alert('目前手機無網路連線，請等有訊號後再試。');
+      return;
+    }
+
+    const remaining = [];
+    for (const record of queue) {
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(record)
+        });
+        const data = await res.json();
+        if (data.status !== 'success') remaining.push(record);
+      } catch (err) {
+        remaining.push(record);
+      }
+    }
+    try {
+      localStorage.setItem('fengyuan_sync_queue', JSON.stringify(remaining));
+    } catch (e) {}
+    document.getElementById('queueCount').textContent = remaining.length;
+    updateSyncBadge();
+    if (manual) {
+      alert(remaining.length === 0 ? '全部離線單據已成功同步！' : `尚有 ${remaining.length} 筆傳送失敗，請檢查網址設定。`);
+    }
+  }
+
+  function updateSyncBadge() {
+    const badge = document.getElementById('syncStatus');
+    let queue = [];
+    try {
+      queue = JSON.parse(localStorage.getItem('fengyuan_sync_queue') || '[]');
+    } catch (e) {}
+    if (!navigator.onLine) {
+      badge.textContent = `● 離線暫存(${queue.length})`;
+      badge.className = 'sync-badge offline';
+    } else if (queue.length > 0) {
+      badge.textContent = `● 待同步(${queue.length})`;
+      badge.className = 'sync-badge offline';
+    } else {
+      badge.textContent = '● 雲端已同步';
+      badge.className = 'sync-badge';
+    }
+  }
+
+  function openSettings() {
+    try {
+      document.getElementById('gasUrlInput').value = localStorage.getItem('fengyuan_gas_url') || '';
+      const queue = JSON.parse(localStorage.getItem('fengyuan_sync_queue') || '[]');
+      document.getElementById('queueCount').textContent = queue.length;
+    } catch (e) {}
+    document.getElementById('settingsModal').style.display = 'block';
+  }
+
+  function saveSettings() {
+    const url = document.getElementById('gasUrlInput').value.trim();
+    try {
+      localStorage.setItem('fengyuan_gas_url', url);
+    } catch (e) {}
+    alert('Webhook 設定已儲存！');
+    closeModal('settingsModal');
+    flushSyncQueue(false);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  window.addEventListener('online', () => flushSyncQueue(false));
+  window.addEventListener('offline', updateSyncBadge);
+
+  render();
+  updateSyncBadge();
+</script>
+</body>
+</html>
